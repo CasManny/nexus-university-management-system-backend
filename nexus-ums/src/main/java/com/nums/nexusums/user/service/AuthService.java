@@ -10,5 +10,4 @@ import com.nums.nexusums.user.model.UserEntity;
 public interface AuthService {
     AuthResponse loginUser(LoginRequest request);
     ApiResponse<UserEntityResponse> registerUser(RegisterRequest request);
-    ApiResponse<UserEntityResponse> getUserProfile(UserEntity user);
 }

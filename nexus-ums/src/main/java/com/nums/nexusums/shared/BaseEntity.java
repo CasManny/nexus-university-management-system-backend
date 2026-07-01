@@ -1,4 +1,4 @@
-package com.nums.nexusums.user.model;
+package com.nums.nexusums.shared;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

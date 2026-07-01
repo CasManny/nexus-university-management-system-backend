@@ -1,13 +1,18 @@
 package com.nums.nexusums.user.dto.request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import com.nums.nexusums.user.types.GenderType;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class RegisterRequest {
 
     @NotBlank(message = "Email address is required")
@@ -20,4 +25,17 @@ public class RegisterRequest {
 
     @NotBlank(message = "Phone number is required")
     private String phoneNumber;
+
+    @NotBlank(message = "Full name is required")
+    private String fullName;
+
+    @NotNull(message = "Gender selection is required")
+    private GenderType gender;
+
+    @NotBlank(message = "Residential address is required")
+    private String address;
+
+    @NotNull(message = "Date of birth is required")
+    @Past(message = "Date of birth must be a past date")
+    private LocalDate dateOfBirth;
 }

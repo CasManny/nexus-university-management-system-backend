@@ -31,7 +31,7 @@ public class AuthController {
             summary = "Authenticate a user",
             description = "Validates user credentials and returns an access token upon successful authentication."
     )
-    ResponseEntity<AuthResponse> login(
+    public ResponseEntity<AuthResponse> login(
             @Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.loginUser(request));
     }
@@ -41,18 +41,10 @@ public class AuthController {
             summary = "Register a new user",
             description = "Creates a new user account and generates a unique application reference."
     )
-    ResponseEntity<ApiResponse<UserEntityResponse>> register(
+    public ResponseEntity<ApiResponse<UserEntityResponse>> register(
             @Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.registerUser(request));
     }
 
-    @GetMapping("/profile")
-    @Operation(
-            summary = "Retrieve authenticated user profile",
-            description = "Returns the profile details of the currently authenticated user."
-    )
-    ResponseEntity<ApiResponse<UserEntityResponse>> getProfile(
-            @AuthenticationPrincipal UserEntity user) {
-        return ResponseEntity.ok(authService.getUserProfile(user));
-    }
+
 }

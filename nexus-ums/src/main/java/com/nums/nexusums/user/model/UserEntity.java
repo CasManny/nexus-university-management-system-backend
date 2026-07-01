@@ -1,5 +1,7 @@
 package com.nums.nexusums.user.model;
 
+import com.nums.nexusums.shared.BaseEntity;
+import com.nums.nexusums.user.types.GenderType;
 import com.nums.nexusums.user.types.UserRole;
 import jakarta.persistence.*;
 import lombok.*;
@@ -9,8 +11,10 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -27,21 +31,33 @@ public class UserEntity extends BaseEntity implements UserDetails {
     @Column(nullable = false)
     private String password;
 
-    @Column(name = "app_reference", unique = true, nullable = false)
-    private String applicationReference;
-
     @Column(nullable = false, unique = true)
     private String phoneNumber;
 
+    @Column(nullable = false, unique = true)
+    private String fullName;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    private GenderType gender;
+
+    @Column(nullable = false)
+    private String address;
+
+    @Column(nullable = false)
+    private LocalDate dateOfBirth;
+
+    @ElementCollection(fetch = FetchType.EAGER, targetClass = UserRole.class)
+    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, name = "role")
     private Set<UserRole> roles = new HashSet<>();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this.roles.stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                .collect(Collectors.toSet());
+      return this.roles.stream()
+              .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+              .toList();
     }
 
     @Override
@@ -54,5 +70,13 @@ public class UserEntity extends BaseEntity implements UserDetails {
         return this.email;
     }
 
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private Lecturer lecturer;
+
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private Student student;
+
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private  Applicant applicant;
 
 }

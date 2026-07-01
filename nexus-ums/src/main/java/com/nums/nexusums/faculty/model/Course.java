@@ -1,0 +1,40 @@
+package com.nums.nexusums.faculty.model;
+
+import com.nums.nexusums.faculty.types.SemesterType;
+import com.nums.nexusums.shared.BaseEntity;
+import com.nums.nexusums.shared.Level;
+import com.nums.nexusums.user.model.Lecturer;
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Course extends BaseEntity {
+    @Column(unique = true, nullable = false)
+    private String code;
+
+    @Column(unique = true, nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private SemesterType semester;
+
+    @Column(nullable = false)
+    private double unit;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Level level;
+
+    @ManyToOne
+    @JoinColumn(name = "programme_id", nullable = false)
+    private Program program;
+
+    @ManyToOne
+    @JoinColumn(name = "lecturer_id")
+    private Lecturer lecturer;
+}

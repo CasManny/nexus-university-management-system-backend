@@ -14,7 +14,6 @@ import java.util.UUID;
 public class UserEntityResponse {
     private UUID id;
     private String email;
-    private String userCode;
     private String applicationReference;
     private String phoneNumber;
 }

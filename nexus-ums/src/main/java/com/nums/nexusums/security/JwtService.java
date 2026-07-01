@@ -5,7 +5,9 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -26,15 +28,13 @@ public class JwtService {
     }
 
     public String createToken(Map<String, Object> claims, String email) {
-        long currentTimeMillis = System.currentTimeMillis();
-        // 30 minutes
-        long thirtyMinutesInMillis = 30L * 60L;
+        long thirtyMinutesInMillis = 30L * 60L * 1000L;
         return Jwts
                 .builder()
                 .claims(claims)
                 .subject(email)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(thirtyMinutesInMillis))
+                .expiration(new Date(System.currentTimeMillis() + thirtyMinutesInMillis))
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -44,8 +44,9 @@ public class JwtService {
         return createToken(claims, email);
     }
 
-    public Boolean isTokenValid(String token) {
-        return parseToken(token).getExpiration().before(new Date());
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        return getSubject(token).equals(userDetails.getUsername())
+                && parseToken(token).getExpiration().after(new Date());
     }
 
     public Claims parseToken(String token) {
@@ -57,6 +58,7 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
         }catch (JwtException e) {
+            e.printStackTrace();
             throw new RuntimeException("Invalid jwt Token");
         }
 

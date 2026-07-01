@@ -11,8 +11,9 @@ public final class ApplicationReferenceGenerator {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static String generate(UUID id) {
-        String code = id.toString()
+    public static String generate() {
+        String randomId = UUID.randomUUID().toString();
+        String code = randomId
                 .replace("-", "")
                 .substring(0, 10)
                 .toUpperCase();
