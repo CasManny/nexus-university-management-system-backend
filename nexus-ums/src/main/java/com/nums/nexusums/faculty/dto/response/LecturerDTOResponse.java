@@ -17,4 +17,5 @@ public class LecturerDTOResponse {
     private UUID id;
     private String staffId;
     private String designation;
+    private String fullName;
 }

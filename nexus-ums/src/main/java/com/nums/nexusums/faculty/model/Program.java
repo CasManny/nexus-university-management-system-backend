@@ -2,6 +2,7 @@ package com.nums.nexusums.faculty.model;
 
 import com.nums.nexusums.faculty.types.DegreeType;
 import com.nums.nexusums.shared.BaseEntity;
+import com.nums.nexusums.shared.StatusType;
 import com.nums.nexusums.user.model.Applicant;
 import jakarta.persistence.*;
 import lombok.*;
@@ -20,6 +21,11 @@ public class Program extends BaseEntity {
     private String name;
     @Column(nullable = false)
     private Integer duration;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusType status = StatusType.ACTIVE;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

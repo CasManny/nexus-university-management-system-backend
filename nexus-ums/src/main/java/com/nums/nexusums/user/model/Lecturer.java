@@ -39,6 +39,10 @@ public class Lecturer extends BaseEntity {
     @OneToOne(mappedBy = "dean")
     private Faculty faculty;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_department", nullable = false)
+    private Department assignedDepartment;
+
     @Builder.Default
     @OneToMany(mappedBy = "lecturer")
     private List<Course> courses = new ArrayList<>();

@@ -24,6 +24,7 @@ public class ApiResponse<T> {
 
     // Overload for default message
     public static <T> ApiResponse<T> of(T data) {
+
         return of(data, "completed successfully");
     }
 }

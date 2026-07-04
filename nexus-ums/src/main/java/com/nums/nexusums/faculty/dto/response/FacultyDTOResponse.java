@@ -18,5 +18,5 @@ public class FacultyDTOResponse {
     private UUID id;
     private String name;
     private LecturerDTOResponse dean;
-    private Set<DepartmentDTOResponse> departments;
+
 }

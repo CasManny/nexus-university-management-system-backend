@@ -8,7 +8,7 @@ import com.nums.nexusums.shared.ApiResponse;
 import java.util.UUID;
 
 public interface ProgramService {
-    ApiResponse<ProgramDTOResponse> createDepartment(CreateProgramRequest request);
-    ApiResponse<ProgramDTOResponse> updateDepartment(UUID programId,UpdateProgramRequest request);
-    void deleteDepartment(UUID departmentId);
+    ApiResponse<ProgramDTOResponse> createProgram(CreateProgramRequest request);
+    ApiResponse<ProgramDTOResponse> updateProgram(UUID programId, UpdateProgramRequest request);
+    void deactivateProgram(UUID programId);
 }

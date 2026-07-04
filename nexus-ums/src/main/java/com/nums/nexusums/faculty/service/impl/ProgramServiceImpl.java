@@ -13,6 +13,7 @@ import com.nums.nexusums.faculty.repository.ProgramRepository;
 import com.nums.nexusums.faculty.service.ProgramService;
 import com.nums.nexusums.shared.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,8 +27,8 @@ public class ProgramServiceImpl implements ProgramService {
     private final ProgramMapper programMapper;
 
     @Override
-    public ApiResponse<ProgramDTOResponse> createDepartment(CreateProgramRequest request) {
-        boolean departmentAlreadyExist = departmentRepository.existsByNameIgnoreCaseAndDepartmentId(request.name(), request.departmentId());
+    public ApiResponse<ProgramDTOResponse> createProgram(CreateProgramRequest request) {
+        boolean departmentAlreadyExist = departmentRepository.existsByNameIgnoreCaseAndId(request.name(), request.departmentId());
         if(departmentAlreadyExist) {
             throw new ResourceAlreadyExistsException("Program name already exists in this Department");
         }
@@ -52,19 +53,35 @@ public class ProgramServiceImpl implements ProgramService {
 
     @Transactional
     @Override
-    public ApiResponse<ProgramDTOResponse> updateDepartment(UUID programId, UpdateProgramRequest request) {
-        Program program = programRepository.findById(programId).orElseThrow(() -> new ResourceNotFoundException("Program not found with ID: " + programId));
+    public ApiResponse<ProgramDTOResponse> updateProgram(UUID programId, UpdateProgramRequest request) {
+        Program program = programRepository.findById(programId)
+                .orElseThrow(() -> new ResourceNotFoundException("Program not found with ID: " + programId));
 
         if(!program.getName().equalsIgnoreCase(request.name())) {
             program.setName(request.name());
         }
 
-        return null;
+        if(!program.getDegree().name().equalsIgnoreCase(request.degree().getDegreeLabel())) {
+            program.setDegree(request.degree());
+            program.setDuration(request.degree().getDuration());
+        }
+
+        if(request.departmentId() != null) {
+            Department department = departmentRepository.findById(request.departmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID:" + request.departmentId()));
+
+            program.setDepartment(department);
+        }
+
+        ProgramDTOResponse response = programMapper.toResponse(program);
+        return ApiResponse.of(response, "Program updated successfully");
     }
 
-    @Override
-    public void deleteDepartment(UUID departmentId) {
 
+    @PreAuthorize("hasAnyRole('ADMINISTRATOR', 'SUPER_ADMIN')")
+    @Override
+    public void deactivateProgram(UUID programId) {
+        programRepository.deleteById(programId);
     }
 
     private Department getDepartmentOrThrowNotFoundException(UUID departmentId) {

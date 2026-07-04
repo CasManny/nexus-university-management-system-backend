@@ -4,21 +4,17 @@ import com.nums.nexusums.faculty.dto.request.CreateFacultyRequest;
 import com.nums.nexusums.faculty.dto.response.FacultyDTOResponse;
 import com.nums.nexusums.faculty.model.Faculty;
 import com.nums.nexusums.user.mapper.LecturerMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class FacultyMapper {
-    private final LecturerMapper lecturerMapper;
-
     public Faculty toEntity(CreateFacultyRequest request) {
         return Faculty.builder()
                 .name(request.name())
                 .build();
     }
 
-    public FacultyDTOResponse toResponseDTO(Faculty faculty) {
+    public FacultyDTOResponse toResponseDTOWithDean(Faculty faculty) {
         var deanResponse = (faculty.getDean() != null)
                 ? LecturerMapper.toResponse(faculty.getDean())
                 : null;

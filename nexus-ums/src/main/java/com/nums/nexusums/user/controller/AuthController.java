@@ -1,19 +1,20 @@
 package com.nums.nexusums.user.controller;
 
 import com.nums.nexusums.shared.ApiResponse;
-import com.nums.nexusums.user.dto.request.RegisterRequest;
 import com.nums.nexusums.user.dto.request.LoginRequest;
+import com.nums.nexusums.user.dto.request.RegisterRequest;
 import com.nums.nexusums.user.dto.response.AuthResponse;
 import com.nums.nexusums.user.dto.response.UserEntityResponse;
-import com.nums.nexusums.user.model.UserEntity;
 import com.nums.nexusums.user.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RequiredArgsConstructor
 @RestController

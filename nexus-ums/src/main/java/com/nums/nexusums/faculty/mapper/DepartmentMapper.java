@@ -1,6 +1,7 @@
 package com.nums.nexusums.faculty.mapper;
 
 import com.nums.nexusums.faculty.dto.response.DepartmentDTOResponse;
+import com.nums.nexusums.faculty.dto.response.DepartmentSummaryResponse;
 import com.nums.nexusums.faculty.model.Department;
 import com.nums.nexusums.user.mapper.LecturerMapper;
 import org.springframework.stereotype.Component;
@@ -20,5 +21,13 @@ public class DepartmentMapper {
                 .headOfDepartment(hod)
                 .build();
 
+    }
+
+    public DepartmentSummaryResponse toDepartmentSummaryWithoutHOD(Department department) {
+        return DepartmentSummaryResponse.builder()
+                .id(department.getId())
+                .code(department.getCode())
+                .name(department.getName())
+                .build();
     }
 }

@@ -12,10 +12,6 @@ public class UserMapper {
         response.setId(user.getId());
         response.setEmail(user.getEmail());
         response.setPhoneNumber(user.getPhoneNumber());
-        if(user.getApplicationReference() != null) {
-            response.setApplicationReference(user.getApplicationReference());
-        }
-
         return response;
 
     }
