@@ -16,4 +16,6 @@ public interface LecturerRepository extends JpaRepository<Lecturer, UUID> {
     Page<Lecturer> findFacultyLectures(@Param("facultyId") UUID facultyId, Pageable pageable);
 
     long countByAssignedDepartment_Faculty_Id(UUID facultyId);
+
+    Page<Lecturer> findByAssignedDepartmentId(UUID deptId, Pageable pageable);
 }

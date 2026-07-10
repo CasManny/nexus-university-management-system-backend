@@ -69,7 +69,7 @@ public class CourseController {
             )
             @PathVariable("id") UUID courseId
     ) {
-        courseService.deleteCourse(courseId);
+        courseService.deactivateCourse(courseId);
         return ResponseEntity.noContent().build();
     }
 }

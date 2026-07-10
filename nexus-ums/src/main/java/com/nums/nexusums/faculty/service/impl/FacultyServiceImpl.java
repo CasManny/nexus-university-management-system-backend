@@ -128,7 +128,7 @@ public class FacultyServiceImpl implements FacultyService {
 
     @Override
     public ApiPaginatedResponse<StudentSummaryResponse> getFacultyStudents(UUID facultyId, Pageable pageable) {
-        Page<Student> students = studentRepository.findByDepartment_Faculty_Id(facultyId, pageable);
+        Page<Student> students = studentRepository.findByEnrolledProgram_Department_Faculty_Id(facultyId, pageable);
         Page<StudentSummaryResponse> responses = students.map(studentMapper::toStudentSummary);
 
         return ApiPaginatedResponse.fromPage(responses, "Faculty students fetched successfully");
@@ -175,7 +175,7 @@ public class FacultyServiceImpl implements FacultyService {
     public ApiResponse<FacultyStatsResponse> getFacultyStats(UUID facultyId) {
         long totalDepartment = departmentRepository.countByFacultyId(facultyId);
         long totalLecturers = lecturerRepository.countByAssignedDepartment_Faculty_Id(facultyId);
-        long totalStudents = studentRepository.countByDepartment_Faculty_Id(facultyId);
+        long totalStudents = studentRepository.countByEnrolledProgram_Department_Faculty_Id(facultyId);
 
         FacultyStatsResponse response = FacultyStatsResponse.builder()
                 .totalDepartments(totalDepartment)

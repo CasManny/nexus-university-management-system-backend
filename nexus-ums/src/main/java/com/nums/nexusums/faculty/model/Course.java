@@ -5,8 +5,12 @@ import com.nums.nexusums.shared.BaseEntity;
 import com.nums.nexusums.shared.Level;
 import com.nums.nexusums.shared.StatusType;
 import com.nums.nexusums.user.model.Lecturer;
+import com.nums.nexusums.user.model.Student;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -40,7 +44,16 @@ public class Course extends BaseEntity {
     @JoinColumn(name = "programme_id", nullable = false)
     private Program program;
 
-    @ManyToOne
-    @JoinColumn(name = "lecturer_id")
-    private Lecturer lecturer;
+    @Builder.Default
+    @ManyToMany
+    @JoinTable(
+            name = "course_lecturers",
+            joinColumns = @JoinColumn(name = "course_id"),
+            inverseJoinColumns = @JoinColumn(name = "lecturer_id")
+
+    )
+    private List<Lecturer> lecturers = new ArrayList<>();
+
+    @OneToMany(mappedBy = "course")
+    private List<EnrolledCourse> enrollments = new ArrayList<>();
 }

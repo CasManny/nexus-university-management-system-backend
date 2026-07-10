@@ -45,7 +45,6 @@ public class FacultyController {
     @PostMapping
     public ResponseEntity<ApiResponse<FacultyDTOResponse>> createFaculty(
             @Valid @RequestBody CreateFacultyRequest request) {
-
         return ResponseEntity.ok(facultyService.addFaculty(request));
     }
 

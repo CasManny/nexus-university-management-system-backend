@@ -3,7 +3,6 @@ package com.nums.nexusums.faculty.model;
 import com.nums.nexusums.shared.BaseEntity;
 import com.nums.nexusums.shared.StatusType;
 import com.nums.nexusums.user.model.Lecturer;
-import com.nums.nexusums.user.model.Student;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -40,25 +39,8 @@ public class Department extends BaseEntity {
     @OneToMany(mappedBy = "department", orphanRemoval = true)
     private Set<Program> programs = new HashSet<>();
 
-    @Builder.Default
-    @OneToMany(mappedBy = "department", orphanRemoval = true)
-    private Set<Student> students = new HashSet<>();
 
     @OneToMany(mappedBy = "assignedDepartment")
     private Set<Lecturer> lecturers = new HashSet<>();
-
-    public void addStudentToDepartment(Student student) {
-        if(student != null) {
-            this.students.add(student);
-            student.setDepartment(this);
-        }
-    }
-
-    public void removeStudentFromDepartment(Student student) {
-        if(student != null) {
-            this.students.remove(student);
-            student.setDepartment(null);
-        }
-    }
 
 }

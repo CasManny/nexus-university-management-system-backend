@@ -1,20 +1,29 @@
 package com.nums.nexusums.faculty.service.impl;
 
+import com.nums.nexusums.exception.BadRequestException;
 import com.nums.nexusums.exception.ResourceAlreadyExistsException;
 import com.nums.nexusums.exception.ResourceNotFoundException;
+import com.nums.nexusums.faculty.dto.request.CourseFilterCriteria;
 import com.nums.nexusums.faculty.dto.request.CreateCourseRequest;
 import com.nums.nexusums.faculty.dto.request.UpdateCourseRequest;
 import com.nums.nexusums.faculty.dto.response.CourseDTOResponse;
 import com.nums.nexusums.faculty.mapper.CourseMapper;
 import com.nums.nexusums.faculty.model.Course;
+import com.nums.nexusums.faculty.model.Department;
 import com.nums.nexusums.faculty.model.Program;
 import com.nums.nexusums.faculty.repository.CourseRepository;
 import com.nums.nexusums.faculty.repository.ProgramRepository;
 import com.nums.nexusums.faculty.service.CourseService;
+import com.nums.nexusums.faculty.specifications.CourseSpecification;
 import com.nums.nexusums.shared.ApiPaginatedResponse;
 import com.nums.nexusums.shared.ApiResponse;
+import com.nums.nexusums.shared.StatusType;
+import com.nums.nexusums.user.model.Lecturer;
+import com.nums.nexusums.user.repository.LecturerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,9 +35,14 @@ public class CourseServiceImpl implements CourseService {
     private final CourseRepository courseRepository;
     private final ProgramRepository programRepository;
     private final CourseMapper courseMapper;
+    private final LecturerRepository lecturerRepository;
 
     @Override
     public ApiResponse<CourseDTOResponse> createCourse(CreateCourseRequest request) {
+        boolean codeAlreadyExist = courseRepository.existsByCodeIgnoreCase(request.code());
+        if(codeAlreadyExist) {
+            throw new ResourceAlreadyExistsException("Code already exist in database");
+        }
         Course newCourse = Course.builder()
                 .code(request.code())
                 .title(request.title())
@@ -50,8 +64,7 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     @Override
     public ApiResponse<CourseDTOResponse> updateCourse(UUID courseId, UpdateCourseRequest request) {
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + courseId));
+        Course course = getCourseByIdOrThrowNotFoundException(courseId);
 
         if(request.code() != null && !course.getCode().equalsIgnoreCase(request.code())) {
             boolean codeAlreadyExist = courseRepository.existsByCodeIgnoreCaseAndIdNot(request.code(), courseId);
@@ -89,33 +102,75 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public void deleteCourse(UUID courseId) {
-        courseRepository.deleteById(courseId);
+    public void deactivateCourse(UUID courseId) {
+        Course course = getCourseByIdOrThrowNotFoundException(courseId);
 
+        course.setStatus(StatusType.INACTIVE);
+        courseRepository.save(course);
     }
+
 
     @Override
     public ApiResponse<CourseDTOResponse> getCourseById(UUID courseId) {
-        return null;
+        Course course = getCourseByIdOrThrowNotFoundException(courseId);
+        CourseDTOResponse response = courseMapper.toResponse(course);
+        return ApiResponse.of(response, "Course fetched");
     }
 
     @Override
-    public ApiPaginatedResponse<Page<CourseDTOResponse>> getAllCourse() {
-        return null;
+    public ApiPaginatedResponse<CourseDTOResponse> getAllCourse(CourseFilterCriteria criteria, Pageable pageable) {
+        Specification<Course> spec = CourseSpecification.filterCourse(criteria.code(), criteria.title(), criteria.semester(), criteria.level(), criteria.programId());
+        Page<Course> courses = courseRepository.findAll(spec, pageable);
+        Page<CourseDTOResponse> response = courses.map(courseMapper::toResponse);
+        return ApiPaginatedResponse.fromPage(response, "Fetched courses");
     }
 
     @Override
-    public ApiResponse<CourseDTOResponse> assignCourseToDepartment(UUID courseId, UUID departmentId) {
-        return null;
+    public ApiResponse<CourseDTOResponse> assignCourseToProgram(UUID courseId, UUID programId) {
+        Course course = getCourseByIdOrThrowNotFoundException(courseId);
+        Program program = programRepository.findById(programId).orElseThrow(() -> new ResourceNotFoundException("Program not found with ID: " + programId));
+
+        course.setProgram(program);
+
+        Course updated = courseRepository.save(course);
+        CourseDTOResponse response = courseMapper.toResponse(updated);
+        return ApiResponse.of(response, "course updated");
     }
 
     @Override
     public ApiResponse<CourseDTOResponse> assignCourseToLecture(UUID courseId, UUID lecturerId) {
-        return null;
+        Course course = getCourseByIdOrThrowNotFoundException(courseId);
+        Lecturer lecturer = lecturerRepository.findById(lecturerId).orElseThrow(() -> new ResourceNotFoundException("lecturer not found with ID: " + lecturerId));
+
+        UUID courseDeptId = (course.getProgram() != null && course.getProgram().getDepartment() != null)
+                ? course.getProgram().getDepartment().getId() : null;
+
+        UUID lecturerDeptId = (lecturer.getAssignedDepartment() != null)
+                ? lecturer.getAssignedDepartment().getId() : null;
+
+        if (courseDeptId == null || lecturerDeptId == null) {
+            throw new BadRequestException("Cannot verify departmental alignment due to missing department configuration.");
+        }
+
+        if (!courseDeptId.equals(lecturerDeptId)) {
+            throw new BadRequestException("Cross-departmental assignment is not allowed. Lecturer belongs to a different department.");
+        }
+
+        if(!course.getLecturers().contains(lecturer)) {
+            course.getLecturers().add(lecturer);
+        }
+
+
+        Course updated = courseRepository.save(course);
+        CourseDTOResponse response = courseMapper.toResponse(updated);
+
+        return ApiResponse.of(response, "Course assigned to lecturer successfully");
     }
 
-    @Override
-    public ApiPaginatedResponse<Page<CourseDTOResponse>> viewStudentsInCourse(UUID courseId) {
-        return null;
+    private Course getCourseByIdOrThrowNotFoundException(UUID courseId) {
+        return courseRepository.findById(courseId)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + courseId));
     }
+
+
 }

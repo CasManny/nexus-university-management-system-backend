@@ -1,5 +1,6 @@
 package com.nums.nexusums.user.mapper;
 
+import com.nums.nexusums.user.dto.response.StudentResponse;
 import com.nums.nexusums.user.dto.response.StudentSummaryResponse;
 import com.nums.nexusums.user.model.Student;
 import org.springframework.stereotype.Component;
@@ -11,9 +12,17 @@ public class StudentMapper {
                 .studentId(student.getId())
                 .matricNo(student.getMatricNo())
                 .currentLevel(student.getCurrentLevel().name())
-                .expelled(student.isExpelled())
+                .status(student.getStatus())
                 .fullName(student.getUser().getFullName())
-                .departmentName(student.getDepartment().getName())
+                .build();
+    }
+
+    public StudentResponse toResponse(Student student) {
+        return StudentResponse.builder()
+                .studentId(student.getId())
+                .matricNo(student.getMatricNo())
+                .currentLevel(student.getCurrentLevel().name())
+                .fullName(student.getUser().getFullName())
                 .build();
     }
 }

@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
                 )
         }
 )
-public class Applicant extends BaseEntity {
+public class Application extends BaseEntity {
 
     @Column(name = "application_reference", unique = true, nullable = false)
     private String applicationReference;
@@ -34,6 +34,18 @@ public class Applicant extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApplicationStatus applicationStatus;
+
+    @Column(name = "jamb_result_url", length = 1000)
+    private String jambResultUrl;
+
+    @Column(name = "primary_school_result_url", length = 1000)
+    private String primarySchoolResultUrl;
+
+    @Column(name = "waec_result_url", length = 1000)
+    private String waecResultUrl;
+
+    @Column(name = "neco_result_url", length = 1000)
+    private String necoResultUrl;
 
     @ManyToOne
     @JoinColumn(name = "program_id", nullable = false)

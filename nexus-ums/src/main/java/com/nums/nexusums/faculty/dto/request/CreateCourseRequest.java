@@ -11,6 +11,7 @@ public record CreateCourseRequest(
         SemesterType semester,
         double unit,
         Level level,
-        UUID programId
+        UUID programId,
+        UUID lecturerId
 ) {
 }

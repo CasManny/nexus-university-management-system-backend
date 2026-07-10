@@ -9,8 +9,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface StudentRepository extends JpaRepository<Student, UUID> {
-    @EntityGraph(attributePaths = {"user", "department"})
-    Page<Student> findByDepartment_Faculty_Id(UUID facultyId, Pageable pageable);
+    @EntityGraph(attributePaths = {"user"})
+    Page<Student> findByEnrolledProgram_Department_Faculty_Id(UUID facultyId, Pageable pageable);
 
-    long countByDepartment_Faculty_Id(UUID facultyId);
+    long countByEnrolledProgram_Department_Faculty_Id(UUID facultyId);
+
+    @EntityGraph(attributePaths = {"user"})
+    Page<Student> findByEnrolledProgram_Department_Id(UUID deptId, Pageable pageable);
+
+    Page<Student> findByEnrolledProgram(UUID programId, Pageable pageable);
+
+    long countByEnrolledProgramId(UUID programId);
 }

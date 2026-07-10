@@ -37,6 +37,8 @@ public class UserEntity extends BaseEntity implements UserDetails {
     @Column(nullable = false, unique = true)
     private String fullName;
 
+    private String profileImage;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private GenderType gender;
@@ -77,6 +79,6 @@ public class UserEntity extends BaseEntity implements UserDetails {
     private Student student;
 
     @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
-    private  Applicant applicant;
+    private  Application application;
 
 }

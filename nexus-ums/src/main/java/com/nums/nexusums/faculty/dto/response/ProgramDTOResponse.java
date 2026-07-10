@@ -9,6 +9,6 @@ import lombok.Data;
 public class ProgramDTOResponse {
     private String name;
     private Integer duration;
-    private DegreeType degreeType;
+    private String degreeType;
     private DepartmentDTOResponse department;
 }
