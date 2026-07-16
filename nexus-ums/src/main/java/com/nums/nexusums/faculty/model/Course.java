@@ -18,7 +18,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Course extends BaseEntity {
+public class Course extends BaseEntity{
     @Column(unique = true, nullable = false)
     private String code;
 
@@ -45,15 +45,10 @@ public class Course extends BaseEntity {
     private Program program;
 
     @Builder.Default
-    @ManyToMany
-    @JoinTable(
-            name = "course_lecturers",
-            joinColumns = @JoinColumn(name = "course_id"),
-            inverseJoinColumns = @JoinColumn(name = "lecturer_id")
+    @OneToMany(mappedBy = "course")
+    private List<CourseAssignment> assignments = new ArrayList<>();
 
-    )
-    private List<Lecturer> lecturers = new ArrayList<>();
-
+    @Builder.Default
     @OneToMany(mappedBy = "course")
     private List<EnrolledCourse> enrollments = new ArrayList<>();
 }

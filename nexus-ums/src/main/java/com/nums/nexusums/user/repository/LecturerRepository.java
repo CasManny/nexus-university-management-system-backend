@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public interface LecturerRepository extends JpaRepository<Lecturer, UUID> {
@@ -18,4 +19,9 @@ public interface LecturerRepository extends JpaRepository<Lecturer, UUID> {
     long countByAssignedDepartment_Faculty_Id(UUID facultyId);
 
     Page<Lecturer> findByAssignedDepartmentId(UUID deptId, Pageable pageable);
+
+    Optional<Lecturer> findByUserId(UUID id);
+    Optional<Lecturer> findByStaffId(String staffId);
+
+    boolean existsByStaffId(String staffId);
 }

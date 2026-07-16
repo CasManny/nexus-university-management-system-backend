@@ -1,8 +1,10 @@
 package com.nums.nexusums.user.service.impl;
 
+import com.nums.nexusums.exception.BadRequestException;
 import com.nums.nexusums.exception.ResourceAlreadyExistsException;
 import com.nums.nexusums.security.JwtService;
 import com.nums.nexusums.shared.ApiResponse;
+import com.nums.nexusums.user.dto.request.ChangePasswordRequest;
 import com.nums.nexusums.user.dto.request.LoginRequest;
 import com.nums.nexusums.user.dto.request.RegisterRequest;
 import com.nums.nexusums.user.dto.response.AuthResponse;
@@ -11,6 +13,7 @@ import com.nums.nexusums.user.mapper.UserMapper;
 import com.nums.nexusums.user.model.UserEntity;
 import com.nums.nexusums.user.repository.UserRepository;
 import com.nums.nexusums.user.service.AuthService;
+import com.nums.nexusums.user.service.UserEntityService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,6 +33,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final UserEntityService userEntityService;
 
     @Override
     public AuthResponse loginUser(LoginRequest request) {
@@ -66,5 +70,33 @@ public class AuthServiceImpl implements AuthService {
         UserEntityResponse data = userMapper.toUserEntityResponse(savedUser);
 
         return ApiResponse.of(data, "user created successfully");
+    }
+
+    @Override
+    public ApiResponse<String> changePassword(ChangePasswordRequest request) {
+        UserEntity currentUser = userEntityService.getCurrentUser();
+
+        boolean isPasswordCorrect = passwordEncoder.matches(request.getCurrentPassword(), currentUser.getPassword());
+
+        if(!isPasswordCorrect) {
+            throw new BadRequestException("Password does not match");
+        }
+
+        boolean passwordsMatches = request.getNewPassword().equals(request.getConfirmPassword());
+        if(!passwordsMatches) {
+            throw new BadRequestException("New passwords do not match");
+        }
+
+
+        if(passwordEncoder.matches(request.getNewPassword(), currentUser.getPassword())) {
+            throw new BadRequestException("You are not re-use old password again");
+        }
+
+        currentUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
+
+        UserEntity savedUser = userRepository.save(currentUser);
+
+
+        return ApiResponse.of(null, "Password successfully changed");
     }
 }

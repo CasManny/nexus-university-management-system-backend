@@ -83,7 +83,9 @@ public class ProgramController {
 
     @Operation(summary = "Get all programs")
     @GetMapping
-    public ResponseEntity<ApiPaginatedResponse<ProgramDTOResponse>> getAllPrograms(@ParameterObject ProgramFilterCriteria criteria, @PageableDefault(size = 20, page = 0)Pageable pageable) {
+    public ResponseEntity<ApiPaginatedResponse<ProgramDTOResponse>> getAllPrograms(
+            @ModelAttribute @ParameterObject ProgramFilterCriteria criteria,
+            @PageableDefault(size = 20, page = 0)Pageable pageable) {
         return ResponseEntity.ok(programService.getAllPrograms(criteria, pageable));
     }
 

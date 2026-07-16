@@ -1,8 +1,6 @@
 package com.nums.nexusums.faculty.service;
 
-import com.nums.nexusums.faculty.dto.request.CourseFilterCriteria;
-import com.nums.nexusums.faculty.dto.request.CreateCourseRequest;
-import com.nums.nexusums.faculty.dto.request.UpdateCourseRequest;
+import com.nums.nexusums.faculty.dto.request.*;
 import com.nums.nexusums.faculty.dto.response.CourseDTOResponse;
 import com.nums.nexusums.shared.ApiPaginatedResponse;
 import com.nums.nexusums.shared.ApiResponse;
@@ -16,6 +14,6 @@ public interface CourseService {
     void deactivateCourse(UUID courseId);
     ApiResponse<CourseDTOResponse> getCourseById(UUID courseId);
     ApiPaginatedResponse<CourseDTOResponse> getAllCourse(CourseFilterCriteria criteria, Pageable pageable);
-    ApiResponse<CourseDTOResponse> assignCourseToProgram(UUID courseId, UUID programId);
-    ApiResponse<CourseDTOResponse> assignCourseToLecture(UUID courseId, UUID lecturerId);
+    ApiResponse<CourseDTOResponse> assignCourseToProgram(AssignCourseToProgramRequest request);
+    ApiResponse<String> assignCourseToLecture(AssignCourseRequest request);
 }

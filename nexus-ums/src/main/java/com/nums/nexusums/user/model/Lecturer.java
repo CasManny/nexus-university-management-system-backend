@@ -1,6 +1,7 @@
 package com.nums.nexusums.user.model;
 
 import com.nums.nexusums.faculty.model.Course;
+import com.nums.nexusums.faculty.model.CourseAssignment;
 import com.nums.nexusums.faculty.model.Department;
 import com.nums.nexusums.faculty.model.Faculty;
 import com.nums.nexusums.shared.BaseEntity;
@@ -30,7 +31,7 @@ public class Lecturer extends BaseEntity {
     private LocalDate employmentDate;
 
     @OneToOne
-    @JoinColumn(nullable = false, unique = true)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private UserEntity user;
 
     @OneToOne(mappedBy = "headOfDepartment")
@@ -44,6 +45,8 @@ public class Lecturer extends BaseEntity {
     private Department assignedDepartment;
 
     @Builder.Default
-    @ManyToMany(mappedBy = "lecturers")
-    private List<Course> courses = new ArrayList<>();
+    @OneToMany(mappedBy = "lecturer")
+    private List<CourseAssignment> assignments = new ArrayList<>();
+
+
 }

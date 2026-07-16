@@ -32,4 +32,7 @@ public class EnrolledCourse extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "student_id")
     private Student student;
+
+    @Column(nullable = false)
+    private String academicYear;
 }

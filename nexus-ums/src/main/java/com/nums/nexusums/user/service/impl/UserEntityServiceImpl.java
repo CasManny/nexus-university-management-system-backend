@@ -1,8 +1,10 @@
 package com.nums.nexusums.user.service.impl;
 
+import com.nums.nexusums.exception.BadRequestException;
 import com.nums.nexusums.exception.ResourceNotFoundException;
 import com.nums.nexusums.exception.UnauthorizedException;
 import com.nums.nexusums.shared.ApiResponse;
+import com.nums.nexusums.user.dto.request.ChangePasswordRequest;
 import com.nums.nexusums.user.dto.response.UserEntityResponse;
 import com.nums.nexusums.user.mapper.UserMapper;
 import com.nums.nexusums.user.model.UserEntity;
@@ -14,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -24,6 +27,7 @@ import java.util.Optional;
 public class UserEntityServiceImpl implements UserEntityService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return userRepository
@@ -55,4 +59,6 @@ public class UserEntityServiceImpl implements UserEntityService {
 
         return (UserEntity) authentication.getPrincipal();
     }
+
+
 }

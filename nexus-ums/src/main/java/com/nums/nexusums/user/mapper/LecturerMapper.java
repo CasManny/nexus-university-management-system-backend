@@ -11,6 +11,7 @@ public class LecturerMapper {
                 .staffId(dean.getStaffId())
                 .designation(dean.getDesignation().getDisplayName())
                 .fullName(dean.getUser().getFullName())
+                .departmentName(dean.getAssignedDepartment().getName())
                 .build();
     }
 }

@@ -1,6 +1,5 @@
-package com.nums.nexusums.faculty.specifications;
+package com.nums.nexusums.specification;
 
-import com.nums.nexusums.faculty.dto.request.CourseFilterCriteria;
 import com.nums.nexusums.faculty.model.Course;
 import com.nums.nexusums.faculty.types.SemesterType;
 import com.nums.nexusums.shared.Level;

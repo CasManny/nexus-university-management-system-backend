@@ -1,15 +1,17 @@
 package com.nums.nexusums.faculty.controller;
 
-import com.nums.nexusums.faculty.dto.request.CreateCourseRequest;
-import com.nums.nexusums.faculty.dto.request.UpdateCourseRequest;
+import com.nums.nexusums.faculty.dto.request.*;
 import com.nums.nexusums.faculty.dto.response.CourseDTOResponse;
 import com.nums.nexusums.faculty.service.CourseService;
+import com.nums.nexusums.shared.ApiPaginatedResponse;
 import com.nums.nexusums.shared.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -71,5 +73,30 @@ public class CourseController {
     ) {
         courseService.deactivateCourse(courseId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get course by id")
+    public ResponseEntity<ApiResponse<CourseDTOResponse>> getCourseById(@PathVariable("id") UUID id) {
+        return ResponseEntity.ok(courseService.getCourseById(id));
+    }
+
+
+    @GetMapping()
+    @Operation(summary = "Get all courses")
+    public ResponseEntity<ApiPaginatedResponse<CourseDTOResponse>> getAllCourses(CourseFilterCriteria criteria, @PageableDefault(page = 0, size = 20)Pageable pageable) {
+        return ResponseEntity.ok(courseService.getAllCourse(criteria, pageable));
+    }
+
+    @PostMapping("/assign/program")
+    @Operation(summary = "Assign course to program")
+    public ResponseEntity<ApiResponse<CourseDTOResponse>> assignCourseToProgram(@Valid @RequestBody AssignCourseToProgramRequest request) {
+        return ResponseEntity.ok(courseService.assignCourseToProgram(request));
+    }
+
+    @PostMapping("/assign/lecturer")
+    @Operation(summary = "Assign course to a lecturer")
+    public ResponseEntity<ApiResponse<?>> assignCourseToLecturer(@Valid @RequestBody AssignCourseRequest request) {
+        return ResponseEntity.ok(courseService.assignCourseToLecture(request));
     }
 }

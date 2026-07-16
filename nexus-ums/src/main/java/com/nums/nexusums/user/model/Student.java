@@ -21,21 +21,29 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(
+        name = "students",
+        indexes = {
+                @Index(name = "idx_student_matric_no", columnList = "matric_no"),
+                @Index(name = "idx_student_program_level", columnList = "program_id, current_level")
+        }
+)
 public class Student extends BaseEntity {
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, name = "matric_no")
     private String matricNo;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, name = "current_level")
     private Level currentLevel;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "current_semester")
     private String currentSemester;
 
     @Builder.Default
+    @Column(name = "current_gpa")
     private double currentGpa = 0.0;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "admission_session")
     private int admissionSession;
 
     @Builder.Default

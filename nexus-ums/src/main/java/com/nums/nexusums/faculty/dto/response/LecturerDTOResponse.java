@@ -18,4 +18,5 @@ public class LecturerDTOResponse {
     private String staffId;
     private String designation;
     private String fullName;
+    private String departmentName;
 }

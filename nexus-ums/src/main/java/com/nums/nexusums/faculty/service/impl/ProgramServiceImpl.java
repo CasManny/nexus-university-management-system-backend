@@ -17,7 +17,7 @@ import com.nums.nexusums.faculty.repository.CourseRepository;
 import com.nums.nexusums.faculty.repository.DepartmentRepository;
 import com.nums.nexusums.faculty.repository.ProgramRepository;
 import com.nums.nexusums.faculty.service.ProgramService;
-import com.nums.nexusums.faculty.specifications.ProgramSpecification;
+import com.nums.nexusums.specification.ProgramSpecification;
 import com.nums.nexusums.shared.ApiPaginatedResponse;
 import com.nums.nexusums.shared.ApiResponse;
 import com.nums.nexusums.user.dto.response.StudentResponse;

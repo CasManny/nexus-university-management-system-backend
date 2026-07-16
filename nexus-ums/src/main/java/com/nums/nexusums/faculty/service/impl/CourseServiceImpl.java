@@ -3,18 +3,17 @@ package com.nums.nexusums.faculty.service.impl;
 import com.nums.nexusums.exception.BadRequestException;
 import com.nums.nexusums.exception.ResourceAlreadyExistsException;
 import com.nums.nexusums.exception.ResourceNotFoundException;
-import com.nums.nexusums.faculty.dto.request.CourseFilterCriteria;
-import com.nums.nexusums.faculty.dto.request.CreateCourseRequest;
-import com.nums.nexusums.faculty.dto.request.UpdateCourseRequest;
+import com.nums.nexusums.faculty.dto.request.*;
 import com.nums.nexusums.faculty.dto.response.CourseDTOResponse;
 import com.nums.nexusums.faculty.mapper.CourseMapper;
 import com.nums.nexusums.faculty.model.Course;
-import com.nums.nexusums.faculty.model.Department;
+import com.nums.nexusums.faculty.model.CourseAssignment;
 import com.nums.nexusums.faculty.model.Program;
+import com.nums.nexusums.faculty.repository.CourseAssignmentRepository;
 import com.nums.nexusums.faculty.repository.CourseRepository;
 import com.nums.nexusums.faculty.repository.ProgramRepository;
 import com.nums.nexusums.faculty.service.CourseService;
-import com.nums.nexusums.faculty.specifications.CourseSpecification;
+import com.nums.nexusums.specification.CourseSpecification;
 import com.nums.nexusums.shared.ApiPaginatedResponse;
 import com.nums.nexusums.shared.ApiResponse;
 import com.nums.nexusums.shared.StatusType;
@@ -36,6 +35,7 @@ public class CourseServiceImpl implements CourseService {
     private final ProgramRepository programRepository;
     private final CourseMapper courseMapper;
     private final LecturerRepository lecturerRepository;
+    private final CourseAssignmentRepository courseAssignmentRepository;
 
     @Override
     public ApiResponse<CourseDTOResponse> createCourse(CreateCourseRequest request) {
@@ -126,9 +126,10 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public ApiResponse<CourseDTOResponse> assignCourseToProgram(UUID courseId, UUID programId) {
-        Course course = getCourseByIdOrThrowNotFoundException(courseId);
-        Program program = programRepository.findById(programId).orElseThrow(() -> new ResourceNotFoundException("Program not found with ID: " + programId));
+    public ApiResponse<CourseDTOResponse> assignCourseToProgram(AssignCourseToProgramRequest request) {
+        Course course = getCourseByIdOrThrowNotFoundException(request.courseId());
+        Program program = programRepository.findById(request.programId())
+                .orElseThrow(() -> new ResourceNotFoundException("Program not found with ID: " + request.programId()));
 
         course.setProgram(program);
 
@@ -138,9 +139,11 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public ApiResponse<CourseDTOResponse> assignCourseToLecture(UUID courseId, UUID lecturerId) {
-        Course course = getCourseByIdOrThrowNotFoundException(courseId);
-        Lecturer lecturer = lecturerRepository.findById(lecturerId).orElseThrow(() -> new ResourceNotFoundException("lecturer not found with ID: " + lecturerId));
+    public ApiResponse<String> assignCourseToLecture(AssignCourseRequest request) {
+        Course course = getCourseByIdOrThrowNotFoundException(request.courseId());
+
+        Lecturer lecturer = lecturerRepository.findByStaffId(request.staffId())
+                .orElseThrow(() -> new ResourceNotFoundException("lecturer not found with ID: " + request.staffId()));
 
         UUID courseDeptId = (course.getProgram() != null && course.getProgram().getDepartment() != null)
                 ? course.getProgram().getDepartment().getId() : null;
@@ -156,15 +159,14 @@ public class CourseServiceImpl implements CourseService {
             throw new BadRequestException("Cross-departmental assignment is not allowed. Lecturer belongs to a different department.");
         }
 
-        if(!course.getLecturers().contains(lecturer)) {
-            course.getLecturers().add(lecturer);
-        }
+        CourseAssignment assignment = CourseAssignment.builder()
+                .lecturer(lecturer)
+                .course(course)
+                .build();
 
+        courseAssignmentRepository.save(assignment);
 
-        Course updated = courseRepository.save(course);
-        CourseDTOResponse response = courseMapper.toResponse(updated);
-
-        return ApiResponse.of(response, "Course assigned to lecturer successfully");
+        return ApiResponse.of(null, "Course assigned to lecturer successfully");
     }
 
     private Course getCourseByIdOrThrowNotFoundException(UUID courseId) {
